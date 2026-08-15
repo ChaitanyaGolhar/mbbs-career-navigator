@@ -1,12 +1,36 @@
-# MBBS Career Navigator V1
+# MBBS Career Navigator V3
 
-A functional vanilla HTML/CSS/JavaScript MVP based on `assessment-spec-v1.md`.
+## Critical fix in V3
+
+The previous version saved answers in two forms:
+
+- `answers.Q1`
+- nested fields such as `answers.context.educationStage`
+
+But the profile and prompt generator were reading strings like:
+
+`answers["context.educationStage"]`
+
+That property does not exist.
+
+V3 fixes this by using `getNested()` everywhere.
+
+Therefore the final prompt now receives the actual assessment data.
+
+Example:
+
+```text
+MBBS stage: 3rd year
+Academic situation: Doing well
+Current career preference: USMLE / USA
+Patient interaction importance: 4/5
+Career priorities:
+- Income
+- International opportunities
+...
+```
 
 ## Run
-
-Because the app uses ES modules, serve it through a local HTTP server.
-
-### Option 1 — Python
 
 ```bash
 python -m http.server 5500
@@ -16,25 +40,30 @@ Then open:
 
 http://localhost:5500
 
-### Option 2 — VS Code
+Hard refresh:
 
-Use the Live Server extension and open `index.html`.
+Ctrl + Shift + R
 
-## Architecture
+## Expected test
 
-- `index.html` — app shell
-- `styles.css` — functional UI styles
-- `js/questions.js` — question bank + adaptive branches
-- `js/state.js` — nested answer state helpers
-- `js/assessment.js` — assessment state machine
-- `js/branching.js` — adaptive branch selection
-- `js/profile.js` — derived profile + contradictions + candidate pathways
-- `js/prompt-generator.js` — personalized ChatGPT prompt
-- `js/clipboard.js` — clipboard utility
-- `js/app.js` — rendering and interaction orchestration
+Take two tests with deliberately opposite answers.
 
-## Deliberate V1 constraints
+Test A:
+- 1st year
+- strong clinical interest
+- Indian PG
+- high patient interaction
+- low technology
+- high training tolerance
 
-No framework, backend, database, authentication, AI API, or persistence.
+Test B:
+- final year
+- technology/business
+- international
+- low patient interaction
+- high technology
+- low training tolerance
 
-The current objective is to validate the assessment → profile → prompt loop with real MBBS students before adding infrastructure.
+The generated prompts should visibly differ.
+
+The debug line on the prompt screen also reports the number of stored answer fields and adaptive branch.
